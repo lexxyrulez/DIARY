@@ -129,6 +129,7 @@
                 <div class="trophy-row">
                     <span><strong>{{ $goalsDone }}</strong>goals achieved</span>
                     <span><strong>{{ $wishesTrue }}</strong>wishes came true</span>
+                    <span><strong>{{ $promisesKept }}</strong>promises kept</span>
                     <span><strong>{{ $photoCount }}</strong>photos kept</span>
                 </div>
             </section>
@@ -143,6 +144,23 @@
                     </a>
                 @empty
                     <p class="muted">No upcoming events.</p>
+                @endforelse
+            </section>
+
+            <section class="card">
+                <div class="card-heading"><h2>🤝 Promises to keep</h2><a class="text-link" href="{{ route('notes.create', ['kind' => 'promise']) }}">＋ Add</a></div>
+                @forelse ($promises as $promise)
+                    <a class="event-row" href="{{ route('notes.edit', $promise) }}">
+                        <span class="type-badge promise-badge">🤝</span>
+                        <span>
+                            <strong>{{ $promise->displayTitle() }}</strong>
+                            <small class="{{ $promise->isOverdue() ? 'overdue-text' : '' }}">
+                                {{ $promise->promised_to ? 'To '.$promise->promised_to : 'To myself' }}@if ($promise->due_on) · {{ $promise->isOverdue() ? 'was due '.$promise->due_on->format('j M') : 'by '.$promise->due_on->format('j M') }}@endif
+                            </small>
+                        </span>
+                    </a>
+                @empty
+                    <p class="muted">Make a promise to yourself or someone you love, and keep it.</p>
                 @endforelse
             </section>
 

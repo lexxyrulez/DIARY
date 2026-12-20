@@ -9,13 +9,14 @@ A private, installable diary app (PWA) built with Laravel. It works like a phone
 - 🌠 **Wishes**: tick them off when they come true
 - ✅ **To-do lists**: checklists that finish themselves when every item is ticked
 - 🎯 **Goals**: a target date and steps, or a progress slider
+- 🤝 **Promises**: promises to yourself or someone else, with a "keep it by" date, an overdue reminder and a "promise kept" celebration
 - 📁 **Your own folders**, 📌 pinning and search
 
 **Picked at registration:**
 - 👩 **Women** get a **cycle tracker**: log periods with flow, symptoms and mood, and see the next period, cycle day, fertile window and ovulation estimate on a calendar. It learns her average cycle from her own history.
 - 👨 **Men** get a **wealth history**: log assets, savings, investments, debts and income, and see net worth over the last 12 months.
 
-**Fun extras:** a daily writing prompt, a writing streak, "On this day" memories from earlier years, a random photo memory, a trophy count, confetti when you reach a goal, finish a list or a wish comes true, dark mode, and quick-add shortcuts.
+**Fun extras:** a daily writing prompt, a writing streak, "On this day" memories from earlier years, a random photo memory, a trophy count, confetti when you reach a goal, keep a promise, finish a list or a wish comes true, dark mode, and quick-add shortcuts.
 
 **Privacy:** each person only ever sees their own entries. Photos are stored outside the public folder and are only sent to their owner. Deleting your account deletes every entry and photo.
 

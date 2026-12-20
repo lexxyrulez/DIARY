@@ -1,10 +1,10 @@
 @php
     $info = $note->kindInfo();
-    $dateValue = optional(in_array($note->kind, ['todo', 'goal'], true) ? $note->due_on : $note->happened_on)->format('Y-m-d');
+    $dateValue = optional($note->usesDueDate() ? $note->due_on : $note->happened_on)->format('Y-m-d');
     $items = old('items') ? collect(old('items'))->map(fn ($item) => (object) ['text' => $item['text'] ?? '', 'is_done' => (bool) ($item['done'] ?? false)]) : $note->items;
     $showsPlace = in_array($note->kind, ['event', 'moment', 'experience', 'memory'], true);
     $showsMood = in_array($note->kind, ['note', 'moment', 'experience', 'memory', 'event'], true);
-    $completeLabel = match ($note->kind) { 'wish' => '🌟 This wish came true', 'goal' => '🏁 Goal achieved', default => '🏁 All done' };
+    $completeLabel = match ($note->kind) { 'wish' => '🌟 This wish came true', 'goal' => '🏁 Goal achieved', 'promise' => '🤝 I kept this promise', default => '🏁 All done' };
 @endphp
 
 <div class="editor-toolbar">
@@ -49,6 +49,14 @@
                 <input type="date" name="date" value="{{ old('date', $dateValue) }}">
             </label>
         @endif
+        @if ($note->kind === 'promise')
+            <label class="meta-field">🤝 Promised to
+                <input type="text" name="promised_to" value="{{ old('promised_to', $note->promised_to) }}" maxlength="80" placeholder="Myself, Mum…" list="promise-people">
+            </label>
+            <datalist id="promise-people">
+                <option value="Myself"><option value="My family"><option value="My partner"><option value="My friend"><option value="God">
+            </datalist>
+        @endif
         @if ($showsPlace)
             <label class="meta-field">📍 Place
                 <input type="text" name="place" value="{{ old('place', $note->place) }}" maxlength="120" placeholder="Where?">
@@ -56,8 +64,12 @@
         @endif
     </div>
 
+    @if ($note->isOverdue())
+        <p class="overdue-banner">⏰ The date for this promise has passed. There's still time to keep it!</p>
+    @endif
+
     <input class="title-input" type="text" name="title" value="{{ old('title', $note->title) }}" maxlength="160"
-           placeholder="{{ $note->kind === 'wish' ? 'I wish…' : 'Title' }}" aria-label="Title" @if (! $note->exists) autofocus @endif>
+           placeholder="{{ match ($note->kind) { 'wish' => 'I wish…', 'promise' => 'I promise to…', default => 'Title' } }}" aria-label="Title" @if (! $note->exists) autofocus @endif>
 
     @if ($showsMood)
         <div class="mood-picker" role="radiogroup" aria-label="How did you feel?">

@@ -101,7 +101,7 @@ if (form) {
 
     const hasContent = () => {
         const data = new FormData(form);
-        return ['title', 'body', 'place'].some((name) => (data.get(name) || '').trim() !== '')
+        return ['title', 'body', 'place', 'promised_to'].some((name) => (data.get(name) || '').trim() !== '')
             || [...form.querySelectorAll('.check-item input[type=text]')].some((input) => input.value.trim() !== '');
     };
 

@@ -99,6 +99,18 @@ class DemoSeeder extends Seeder
 
         $this->note($user, $today, 8, ['kind' => 'goal', 'title' => 'Read 12 books this year', 'progress' => 60]);
 
+        $this->note($user, $today, 2, [
+            'kind' => 'promise', 'title' => 'Visit grandma every month', 'promised_to' => 'Grandma',
+            'body' => 'She asked me at Christmas. I want her to always have something to look forward to.', 'due_on' => $today->addDays(12),
+        ]);
+        $this->note($user, $today, 6, [
+            'kind' => 'promise', 'title' => 'Sleep before 11 pm on weekdays', 'promised_to' => 'Myself', 'due_on' => $today->subDays(3),
+        ]);
+        $this->note($user, $today, 30, [
+            'kind' => 'promise', 'title' => 'Help my brother with his school fees', 'promised_to' => 'My family',
+            'due_on' => $today->subDays(14), 'completed_at' => $today->subDays(15),
+        ]);
+
         // One entry a day for the last few days gives a writing streak.
         foreach (range(1, 4) as $daysAgo) {
             $this->note($user, $today, $daysAgo, [

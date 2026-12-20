@@ -87,6 +87,7 @@ class NoteController extends Controller
             'body' => ['nullable', 'string', 'max:60000'],
             'mood' => ['nullable', Rule::in(array_keys(Note::MOODS))],
             'place' => ['nullable', 'string', 'max:120'],
+            'promised_to' => ['nullable', 'string', 'max:80'],
             'date' => ['nullable', 'date'],
             'progress' => ['nullable', 'integer', 'between:0,100'],
             'is_pinned' => ['nullable', 'boolean'],
@@ -101,7 +102,7 @@ class NoteController extends Controller
             'photos.*.max' => 'Each photo must be smaller than 10 MB.',
         ]);
 
-        $usesDueDate = in_array($validated['kind'], ['todo', 'goal'], true);
+        $usesDueDate = Note::kindUsesDueDate($validated['kind']);
 
         $note->fill([
             'kind' => $validated['kind'],
@@ -110,6 +111,7 @@ class NoteController extends Controller
             'body' => $validated['body'] ?? null,
             'mood' => $validated['mood'] ?? null,
             'place' => $validated['place'] ?? null,
+            'promised_to' => $validated['kind'] === 'promise' ? ($validated['promised_to'] ?? null) : null,
             'happened_on' => $usesDueDate ? null : ($validated['date'] ?? null),
             'due_on' => $usesDueDate ? ($validated['date'] ?? null) : null,
             'progress' => $validated['progress'] ?? $note->progress ?? 0,
@@ -171,6 +173,7 @@ class NoteController extends Controller
         return match ($note->kind) {
             'wish' => 'Your wish came true! 🌠',
             'goal' => 'Goal achieved! You did it! 🎉',
+            'promise' => 'Promise kept! 🤝 You kept your word.',
             default => 'All done! Great work! 🎉',
         };
     }
@@ -202,7 +205,8 @@ class NoteController extends Controller
             ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
                 $query->where('title', 'like', "%{$search}%")
                     ->orWhere('body', 'like', "%{$search}%")
-                    ->orWhere('place', 'like', "%{$search}%");
+                    ->orWhere('place', 'like', "%{$search}%")
+                    ->orWhere('promised_to', 'like', "%{$search}%");
             }))
             ->orderByDesc('is_pinned')
             ->latest('updated_at')

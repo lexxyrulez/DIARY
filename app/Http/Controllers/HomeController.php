@@ -63,6 +63,14 @@ class HomeController extends Controller
             'streak' => $this->streak($user, $today),
             'photoCount' => $user->notes()->join('note_photos', 'note_photos.note_id', '=', 'notes.id')->count(),
             'wishesTrue' => $user->notes()->where('kind', 'wish')->whereNotNull('completed_at')->count(),
+            'promisesKept' => $user->notes()->where('kind', 'promise')->whereNotNull('completed_at')->count(),
+            'promises' => $user->notes()
+                ->where('kind', 'promise')
+                ->whereNull('completed_at')
+                ->orderByRaw('due_on is null')
+                ->orderBy('due_on')
+                ->limit(4)
+                ->get(),
             'goalsDone' => $user->notes()->where('kind', 'goal')->whereNotNull('completed_at')->count(),
             'onThisDay' => $this->onThisDay($user, $today),
             'randomMemory' => $user->notes()

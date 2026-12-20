@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['folder_id', 'kind', 'title', 'body', 'mood', 'place', 'happened_on', 'due_on', 'progress', 'is_pinned', 'completed_at'])]
+#[Fillable(['folder_id', 'kind', 'title', 'body', 'mood', 'place', 'promised_to', 'happened_on', 'due_on', 'progress', 'is_pinned', 'completed_at'])]
 class Note extends Model
 {
     /**
@@ -25,6 +25,7 @@ class Note extends Model
         'wish' => ['label' => 'Wishes', 'single' => 'Wish', 'emoji' => '🌠', 'color' => '#6c5ce7', 'date' => null, 'prompt' => 'I wish…'],
         'todo' => ['label' => 'To-do lists', 'single' => 'To-do list', 'emoji' => '✅', 'color' => '#0984e3', 'date' => 'Due by', 'prompt' => 'Extra details for this list…'],
         'goal' => ['label' => 'Goals', 'single' => 'Goal', 'emoji' => '🎯', 'color' => '#d63031', 'date' => 'Target date', 'prompt' => 'Why this goal matters to you…'],
+        'promise' => ['label' => 'Promises', 'single' => 'Promise', 'emoji' => '🤝', 'color' => '#0d9488', 'date' => 'Keep it by', 'prompt' => 'What exactly did you promise, and why does it matter?'],
         'memory' => ['label' => 'Personal memories', 'single' => 'Personal memory', 'emoji' => '📸', 'color' => '#a0522d', 'date' => 'Date of the memory', 'prompt' => 'Tell the story behind this memory…'],
     ];
 
@@ -85,7 +86,28 @@ class Note extends Model
 
     public function canBeCompleted(): bool
     {
-        return in_array($this->kind, ['wish', 'goal', 'todo'], true);
+        return in_array($this->kind, ['wish', 'goal', 'todo', 'promise'], true);
+    }
+
+    /**
+     * Whether the entry's date is a deadline (stored in due_on) rather than when something happened.
+     */
+    public function usesDueDate(): bool
+    {
+        return self::kindUsesDueDate((string) $this->kind);
+    }
+
+    public static function kindUsesDueDate(string $kind): bool
+    {
+        return in_array($kind, ['todo', 'goal', 'promise'], true);
+    }
+
+    /**
+     * A promise whose "keep it by" date has passed without being kept.
+     */
+    public function isOverdue(): bool
+    {
+        return $this->usesDueDate() && ! $this->completed_at && $this->due_on?->isPast() && ! $this->due_on->isToday();
     }
 
     public function displayTitle(): string

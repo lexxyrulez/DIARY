@@ -9,7 +9,9 @@
         <span class="note-row-tags">
             <span class="tag" style="--kind: {{ $info['color'] }}">{{ $info['emoji'] }} {{ $info['single'] }}</span>
             @if ($entry->mood)<span class="tag-plain">{{ $entry->mood }}</span>@endif
-            @if ($entry->completed_at)<span class="tag-plain">{{ $entry->kind === 'wish' ? '🌟 Came true' : '🏁 Done' }}</span>@endif
+            @if ($entry->promised_to)<span class="tag-plain">🤝 To {{ $entry->promised_to }}</span>@endif
+            @if ($entry->completed_at)<span class="tag-plain">{{ match ($entry->kind) { 'wish' => '🌟 Came true', 'promise' => '✅ Kept', default => '🏁 Done' } }}</span>@endif
+            @if ($entry->isOverdue())<span class="tag-overdue">⏰ Overdue</span>@endif
             @if ($entry->photos->isNotEmpty())<span class="tag-plain">📷 {{ $entry->photos->count() }}</span>@endif
         </span>
     </span>
