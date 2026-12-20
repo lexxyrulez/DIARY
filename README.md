@@ -47,7 +47,7 @@ Then:
 1. **Create a MySQL database and user** (cPanel > MySQL Databases) and give the user all privileges on it.
 2. **Fill in `.env`:**
    - `APP_ENV=production` and `APP_DEBUG=false`
-   - `APP_URL=https://your-diary-address` (the real address)
+   - `APP_URL=https://diary.empoweredmindslearning.co.tz`
    - `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` for the database you just made
 3. **Load the database**, using one of these:
    - phpMyAdmin > select the database > **Import** > choose `database/diary.sql`, or
