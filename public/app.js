@@ -301,6 +301,18 @@ if (form) {
     });
 }
 
+/* ---------- Sign-up: preview the chosen theme straight away ---------- */
+document.querySelectorAll('.gender-picker input[name="gender"]').forEach((radio) => {
+    const apply = () => {
+        if (!radio.checked) return;
+        document.body.classList.remove('theme-female', 'theme-male');
+        document.body.classList.add(`theme-${radio.value}`);
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', radio.value === 'female' ? '#e84a7f' : '#1d4ed8');
+    };
+    radio.addEventListener('change', apply);
+    apply();
+});
+
 /* ---------- Pick an emoji for a folder by tapping the box ---------- */
 document.querySelectorAll('[data-emoji-input]').forEach((input) => {
     input.addEventListener('focus', () => input.select());

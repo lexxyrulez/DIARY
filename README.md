@@ -19,32 +19,64 @@ A private, installable diary app (PWA) built with Laravel. It works like a phone
 
 **Privacy:** each person only ever sees their own entries. Photos are stored outside the public folder and are only sent to their owner. Deleting your account deletes every entry and photo.
 
-## Requirements
-PHP 8.3+, Composer, and SQLite or MySQL. PHP extensions: mbstring, xml, curl, fileinfo, pdo_sqlite or pdo_mysql. No Node build step is needed: the CSS and JavaScript are plain files in `public/`.
+**Themes:** women get the rose-and-plum **Blossom** theme and men get the deep-blue **Midnight** theme, in both light and dark mode. The sign-up page previews the theme as soon as you pick.
 
-## Run it locally
+## Requirements
+PHP 8.3+, Composer and MySQL/MariaDB (SQLite also works). PHP extensions: mbstring, xml, curl, fileinfo, gd, pdo_mysql. No Node build step is needed: the CSS and JavaScript are plain files in `public/`.
+
+## The database
+`database/diary.sql` contains every table the app needs plus two demo diaries, so you can test straight away:
+
+| Login | Password | Shows |
+|---|---|---|
+| `amina@demo.test` | `demo1234` | a woman's diary: Blossom theme and cycle tracker |
+| `juma@demo.test` | `demo1234` | a man's diary: Midnight theme and wealth history |
+
+Delete the demo accounts (Me > Delete my diary) before real people start using the app, because their password is public.
+
+## Put it on the server (pull from GitHub)
+On the server, in the folder where your apps live (for example your home folder on cPanel):
+```bash
+git clone https://github.com/lexxyrulez/DIARY.git diary
+cd diary
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+php artisan key:generate
+```
+Then:
+1. **Create a MySQL database and user** (cPanel > MySQL Databases) and give the user all privileges on it.
+2. **Fill in `.env`:**
+   - `APP_ENV=production` and `APP_DEBUG=false`
+   - `APP_URL=https://your-diary-address` (the real address)
+   - `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` for the database you just made
+3. **Load the database**, using one of these:
+   - phpMyAdmin > select the database > **Import** > choose `database/diary.sql`, or
+   - `php artisan migrate --seed --force`, which creates the same tables with fresh demo diaries dated from today.
+4. Run `php artisan optimize`.
+5. **Point the (sub)domain's document root at `diary/public`** and turn on **HTTPS** (AutoSSL). Phones only install apps from secure sites.
+6. Make sure `storage/` and `bootstrap/cache/` are writable. Photos are saved in `storage/app/private/photos`, so include that folder in your backups.
+
+If photo uploads fail, raise `upload_max_filesize` and `post_max_size` in PHP to 8M or more. The app already shrinks big phone photos before uploading them.
+
+### Updating later
+```bash
+cd diary
+git pull
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize
+```
+
+## Run it on your computer (Laragon)
+Create a MySQL database called `diary`, then:
 ```bash
 composer install
 cp .env.example .env
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate
+php artisan migrate --seed
 php artisan serve
 ```
-Open http://localhost:8000 and create an account.
-
-## Put it online
-1. Upload the project (or `git clone` it) and run `composer install --no-dev --optimize-autoloader`.
-2. Copy `.env.example` to `.env`, run `php artisan key:generate`, and set:
-   - `APP_ENV=production`, `APP_DEBUG=false`
-   - `APP_URL=https://your-diary-domain` (your real address)
-   - your database (`DB_CONNECTION=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`), or SQLite
-   - `APP_TIMEZONE` if you are not in East Africa
-3. Run `php artisan migrate --force`, then `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
-4. Point the web server's document root at the **`public`** folder and use **HTTPS** (phones only install apps from secure sites).
-5. Make sure `storage/` and `bootstrap/cache/` are writable. Photos are saved in `storage/app/private/photos`, so include that folder in your backups.
-
-If photo uploads fail on your host, raise `upload_max_filesize` and `post_max_size` in PHP (8M or more). The app already shrinks large phone photos before uploading them.
+Open http://localhost:8000 and sign in with a demo account, or create your own.
 
 ## Tests
 ```bash

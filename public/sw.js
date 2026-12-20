@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-diary-static-v1';
+const CACHE_NAME = 'my-diary-static-v2';
 const STATIC_ASSETS = ['/app.css', '/app.js', '/icon.svg', '/manifest.webmanifest', '/offline.html'];
 
 self.addEventListener('install', (event) => {

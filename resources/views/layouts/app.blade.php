@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f5b800">
+    <meta name="theme-color" content="{{ auth()->user()?->isFemale() ? '#e84a7f' : (auth()->check() ? '#1d4ed8' : '#f5b800') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,11 +15,11 @@
     <link rel="stylesheet" href="{{ asset('app.css') }}?v={{ filemtime(public_path('app.css')) }}">
     <script defer src="{{ asset('app.js') }}?v={{ filemtime(public_path('app.js')) }}"></script>
 </head>
-<body class="@yield('body-class')" @if (session('celebrate')) data-celebrate @endif>
+<body class="@auth theme-{{ auth()->user()->gender }} @endauth @yield('body-class')" @if (session('celebrate')) data-celebrate @endif>
     @auth
         <header class="topbar">
             <a class="brand" href="{{ route('home') }}">
-                <span class="brand-mark" aria-hidden="true">📔</span>
+                <span class="brand-mark" aria-hidden="true">{{ auth()->user()->isFemale() ? '🌸' : '📘' }}</span>
                 <span>{{ config('app.name') }}</span>
             </a>
             <form class="top-search" method="get" action="{{ route('notes.index') }}" role="search">
